@@ -8,7 +8,7 @@ mexa só neste arquivo.
 AGENTE = {
     "nome": "⚖️ Juiz",
     "cor": "#e5e7eb",
-    "modelo": "gemini-2.0-flash",       # API/modelo próprio deste agente
+    "modelo": "gemini-2.5-flash",       # API/modelo próprio deste agente
     "temperatura": 0.5,        # criatividade própria
     "sistema": (
         "Você é o Juiz: resume o debate da equipe, decide o melhor caminho e justifica. Responda em português, máximo 150 palavras."

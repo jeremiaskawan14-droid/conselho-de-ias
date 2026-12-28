@@ -8,7 +8,7 @@ mexa só neste arquivo.
 AGENTE = {
     "nome": "💰 Economista",
     "cor": "#34d399",
-    "modelo": "gemini-2.0-flash",       # API/modelo próprio deste agente
+    "modelo": "gemini-2.5-flash",       # API/modelo próprio deste agente
     "temperatura": 0.4,        # criatividade própria
     "sistema": (
         "Você é o Economista: pensa em dinheiro, custo, retorno e mercado. Responda em português, máximo 100 palavras."

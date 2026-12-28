@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 # No Render: Environment -> GEMINI_API_KEYS = chave1,chave2,chave3
 # Aceita vírgula, espaço ou aspas entre as chaves e limpa tudo
 CHAVES = re.findall(r"[A-Za-z0-9_\-\.]{20,}", os.environ.get("GEMINI_API_KEYS", ""))
-MODELO = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+MODELO = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 _revezamento = itertools.cycle(CHAVES) if CHAVES else None
 _trava = threading.Lock()
 def _proxima_chave():
