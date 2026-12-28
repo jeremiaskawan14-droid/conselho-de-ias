@@ -112,6 +112,21 @@ button:disabled{opacity:.55;transform:none}
 .nome{font-weight:800;font-size:17px}.rodada{opacity:.5;font-size:12px;margin-top:2px}
 .card p{line-height:1.6;margin:10px 0 0}
 .veredito{border-width:1px;border-style:solid;box-shadow:0 0 34px rgba(52,211,153,.18)}
+
+.como{margin-top:52px}.como h2{font-size:26px}
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.passo{background:rgba(13,21,38,.82);border:1px solid #26324d;border-radius:16px;padding:18px}
+.passo b{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);font-size:16px}
+.passo h4{margin:12px 0 5px}.passo p{margin:0;opacity:.72;font-size:14px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px;text-align:center}
+.stats div{background:rgba(13,21,38,.82);border:1px solid #26324d;border-radius:16px;padding:16px}
+.stats strong{display:block;font-size:28px;background:linear-gradient(90deg,#38bdf8,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{opacity:.65;font-size:13px}
+.barra{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:26px}
+.barra select{padding:10px;border-radius:10px;background:#0d1526;color:#fff;border:1px solid #334155}
+#copiar{padding:11px 18px;font-size:14px;background:#1e293b}
+#historico{margin-top:18px}.hist{padding:12px 16px;border:1px solid #26324d;border-radius:12px;margin:8px 0;background:rgba(13,21,38,.7);cursor:pointer;font-size:14px}
+.hist:hover{border-color:#8b5cf6}
 footer{margin-top:44px;text-align:center;opacity:.5;font-size:13px;line-height:1.7}
 </style></head><body>
 <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -134,20 +149,57 @@ footer{margin-top:44px;text-align:center;opacity:.5;font-size:13px;line-height:1
 <span class="chip">Abrir uma assistência técnica própria?</span>
 </div>
 <div id="status"></div><div id="out"></div>
+
+<section class="como">
+<h2>Como funciona</h2>
+<div class="passos">
+<div class="passo"><b>1</b><h4>Você lança o tema</h4><p>Qualquer pergunta, decisão ou polêmica.</p></div>
+<div class="passo"><b>2</b><h4>As IAs debatem</h4><p>Analista, Criativo e Cético argumentam e se respondem em rodadas.</p></div>
+<div class="passo"><b>3</b><h4>O Juiz decide</h4><p>Veredito final com o melhor caminho e a justificativa.</p></div>
+</div>
+<div class="stats">
+<div><strong>4</strong><span>agentes</span></div>
+<div><strong>3</strong><span>chaves revezando</span></div>
+<div><strong>24/7</strong><span>no ar</span></div>
+<div><strong>R$ 0</strong><span>custo (conta grátis)</span></div>
+</div>
+</section>
+<div class="barra">
+<label>Rodadas:
+<select id="rodadas"><option value="1">1 (rápido)</option><option value="2" selected>2 (padrão)</option><option value="3">3 (profundo)</option></select></label>
+<button id="copiar" type="button">📋 Copiar debate</button>
+</div>
+<div id="historico"></div>
 <footer>Feito por Jeremias Constancio · Agentes movidos pelo Gemini (Google AI Studio)<br>As chaves revezam automaticamente para nunca travar no limite gratuito.</footer>
 </main>
 <script>
 const temaEl=document.getElementById('tema');
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{temaEl.value=c.textContent;temaEl.focus()});
+
+let ultimoDebate='';
+document.getElementById('copiar').onclick=async()=>{
+ if(!ultimoDebate){alert('Faça um debate primeiro 🙂');return}
+ await navigator.clipboard.writeText(ultimoDebate);alert('Debate copiado!')};
+function salvarHistorico(tema){
+ const h=JSON.parse(localStorage.getItem('debates')||'[]');
+ if(!h.includes(tema))h.unshift(tema);
+ localStorage.setItem('debates',JSON.stringify(h.slice(0,6)));mostrarHistorico()}
+function mostrarHistorico(){
+ const h=JSON.parse(localStorage.getItem('debates')||'[]');
+ const box=document.getElementById('historico');
+ box.innerHTML=h.length?'<h3 style="opacity:.8">🕘 Temas recentes</h3>':'';
+ h.forEach(t=>{const d=document.createElement('div');d.className='hist';d.textContent=t;
+ d.onclick=()=>{temaEl.value=t;window.scrollTo({top:0,behavior:'smooth'})};box.appendChild(d)})}
+mostrarHistorico();
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();
 const out=document.getElementById('out'),st=document.getElementById('status'),btn=document.getElementById('btn');
 out.innerHTML='';btn.disabled=true;
 st.innerHTML='As IAs estão debatendo <span class="pontos"><span></span><span></span><span></span></span>';
 try{const r=await fetch('/debater',{method:'POST',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({tema:temaEl.value})});const d=await r.json();
+body:JSON.stringify({tema:temaEl.value,rodadas:+document.getElementById('rodadas').value})});const d=await r.json();
 if(d.erro==='sem_chave'){st.textContent='⚠️ Falta configurar as chaves no Render (GEMINI_API_KEYS).';return}
 if(d.erro){st.textContent='Erro ao chamar o Gemini: '+d.erro;return}
-st.textContent='🏁 Debate concluído — veredito no final:';
+st.textContent='🏁 Debate concluído — veredito no final:';salvarHistorico(temaEl.value);ultimoDebate='Tema: '+temaEl.value+'\n\n'+d.transcricao.map(m=>m.nome+': '+m.texto).join('\n\n');
 d.transcricao.forEach((m,i)=>{const div=document.createElement('div');
 div.className='card'+(i===d.transcricao.length-1?' veredito':'');
 div.style.borderLeftColor=m.cor;if(i===d.transcricao.length-1)div.style.borderColor=m.cor;
@@ -179,7 +231,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(404); self.end_headers(); return
         tamanho = int(self.headers.get("Content-Length", 0))
         dados = json.loads(self.rfile.read(tamanho) or b"{}")
-        resultado = debater(str(dados.get("tema", ""))[:500])
+        resultado = debater(str(dados.get("tema", ""))[:500], rodadas=max(1,min(3,int(dados.get("rodadas",2)))))
         corpo = json.dumps(resultado, ensure_ascii=False).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
