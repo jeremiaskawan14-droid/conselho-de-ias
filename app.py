@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 # No Render: Environment -> GEMINI_API_KEYS = chave1,chave2,chave3
 # Aceita vírgula, espaço ou aspas entre as chaves e limpa tudo
 CHAVES = re.findall(r"[A-Za-z0-9_\-\.]{20,}", os.environ.get("GEMINI_API_KEYS", ""))
-MODELO = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODELO = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 _revezamento = itertools.cycle(CHAVES) if CHAVES else None
 _trava = threading.Lock()
 def _proxima_chave():
@@ -23,15 +23,15 @@ def chamar_gemini(agente, prompt):
     ultimo_erro = None
     for _ in range(len(CHAVES)):
         chave = _proxima_chave()
-        url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
-               f"{agente.get('modelo', MODELO)}:generateContent?key={chave}")
+        url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+               f"{agente.get('modelo', MODELO)}:generateContent")
         corpo = json.dumps({
             "system_instruction": {"parts": [{"text": sistema}]},
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": agente.get("temperatura", 0.9), "maxOutputTokens": 400},
         }).encode()
         req = urllib.request.Request(url, data=corpo,
-                                     headers={"Content-Type": "application/json"})
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": chave})
         try:
             with urllib.request.urlopen(req, timeout=35) as r:
                 dados = json.loads(r.read())

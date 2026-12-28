@@ -8,7 +8,7 @@ mexa só neste arquivo.
 AGENTE = {
     "nome": "👑 Gerente",
     "cor": "#f59e0b",
-    "modelo": "gemini-2.5-flash",       # API/modelo próprio deste agente
+    "modelo": "gemini-3.5-flash-lite",       # API/modelo próprio deste agente
     "temperatura": 0.6,        # criatividade própria
     "sistema": (
         "Você é o Gerente da equipe de IAs: organiza o debate, distribui o foco de cada um e mantém todos no tema. Responda em português, máximo 90 palavras."

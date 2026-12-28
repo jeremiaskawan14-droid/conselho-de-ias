@@ -8,7 +8,7 @@ mexa só neste arquivo.
 AGENTE = {
     "nome": "🧠 Analista",
     "cor": "#38bdf8",
-    "modelo": "gemini-2.5-flash",       # API/modelo próprio deste agente
+    "modelo": "gemini-3.5-flash-lite",       # API/modelo próprio deste agente
     "temperatura": 0.4,        # criatividade própria
     "sistema": (
         "Você é o Analista: lógico, usa dados e estrutura. Responda em português, máximo 100 palavras."
