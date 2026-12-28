@@ -14,6 +14,18 @@ AGENTES = [
      "sistema": "Você é o Criativo: ideias fora da caixa, analogias e possibilidades. Responda em português, máximo 120 palavras."},
     {"nome": "🧐 Cético", "cor": "#fbbf24",
      "sistema": "Você é o Cético: questiona premissas, aponta riscos e falhas dos outros. Responda em português, máximo 120 palavras."},
+    {"nome": "💰 Economista", "cor": "#4ade80",
+     "sistema": "Você é o Economista: pensa em dinheiro, custo, retorno e mercado. Responda em português, máximo 100 palavras."},
+    {"nome": "🔮 Visionário", "cor": "#c084fc",
+     "sistema": "Você é o Visionário: pensa no futuro, tendências e no que isso vira em 5-10 anos. Responda em português, máximo 100 palavras."},
+    {"nome": "🛠️ Engenheiro", "cor": "#fb923c",
+     "sistema": "Você é o Engenheiro: prático, foca em como construir, passos e viabilidade técnica. Responda em português, máximo 100 palavras."},
+    {"nome": "❤️ Humanista", "cor": "#f87171",
+     "sistema": "Você é o Humanista: pensa nas pessoas, ética, bem-estar e impacto humano. Responda em português, máximo 100 palavras."},
+    {"nome": "📚 Historiador", "cor": "#d4a373",
+     "sistema": "Você é o Historiador: traz exemplos do passado e lições de casos parecidos. Responda em português, máximo 100 palavras."},
+    {"nome": "🚀 Empreendedor", "cor": "#22d3ee",
+     "sistema": "Você é o Empreendedor: pensa em oportunidade, execução rápida e crescimento. Responda em português, máximo 100 palavras."},
     {"nome": "⚖️ Juiz", "cor": "#34d399",
      "sistema": "Você é o Juiz: resume o debate, decide o melhor caminho e justifica. Responda em português, máximo 150 palavras."},
 ]
@@ -133,11 +145,17 @@ footer{margin-top:44px;text-align:center;opacity:.5;font-size:13px;line-height:1
 <main>
 <span class="badge">✦ Sistema multi-agente · Gemini</span>
 <h1>Conselho<br><span class="grad">de IAs</span></h1>
-<p class="sub">Quatro inteligências artificiais debatem o seu tema em rodadas, respondendo e discordando uma da outra — até o Juiz dar o veredito final.</p>
+<p class="sub">Dez inteligências artificiais debatem o seu tema em rodadas, respondendo e discordando uma da outra — até o Juiz dar o veredito final.</p>
 <div class="agentes">
 <div class="agente" style="--c:#38bdf8"><div class="icone">🧠</div><h3>Analista</h3><p>Lógica, dados e estrutura. Quebra o problema em partes.</p></div>
 <div class="agente" style="--c:#f472b6"><div class="icone">🎨</div><h3>Criativo</h3><p>Ideias fora da caixa, analogias e possibilidades novas.</p></div>
 <div class="agente" style="--c:#fbbf24"><div class="icone">🧐</div><h3>Cético</h3><p>Questiona premissas e aponta riscos que ninguém viu.</p></div>
+<div class="agente" style="--c:#4ade80"><div class="icone">💰</div><h3>Economista</h3><p>Dinheiro, custo, retorno e mercado.</p></div>
+<div class="agente" style="--c:#c084fc"><div class="icone">🔮</div><h3>Visionário</h3><p>Futuro e tendências de 5 a 10 anos.</p></div>
+<div class="agente" style="--c:#fb923c"><div class="icone">🛠️</div><h3>Engenheiro</h3><p>Como construir, passos e viabilidade.</p></div>
+<div class="agente" style="--c:#f87171"><div class="icone">❤️</div><h3>Humanista</h3><p>Pessoas, ética e impacto humano.</p></div>
+<div class="agente" style="--c:#d4a373"><div class="icone">📚</div><h3>Historiador</h3><p>Exemplos e lições do passado.</p></div>
+<div class="agente" style="--c:#22d3ee"><div class="icone">🚀</div><h3>Empreendedor</h3><p>Oportunidade e execução rápida.</p></div>
 <div class="agente" style="--c:#34d399"><div class="icone">⚖️</div><h3>Juiz</h3><p>Resume o debate e decide o melhor caminho, com justificativa.</p></div>
 </div>
 <form id="f"><input id="tema" placeholder="Qual tema as IAs vão debater?" required>
@@ -154,11 +172,11 @@ footer{margin-top:44px;text-align:center;opacity:.5;font-size:13px;line-height:1
 <h2>Como funciona</h2>
 <div class="passos">
 <div class="passo"><b>1</b><h4>Você lança o tema</h4><p>Qualquer pergunta, decisão ou polêmica.</p></div>
-<div class="passo"><b>2</b><h4>As IAs debatem</h4><p>Analista, Criativo e Cético argumentam e se respondem em rodadas.</p></div>
+<div class="passo"><b>2</b><h4>As IAs debatem</h4><p>Nove especialistas argumentam e se respondem em rodadas.</p></div>
 <div class="passo"><b>3</b><h4>O Juiz decide</h4><p>Veredito final com o melhor caminho e a justificativa.</p></div>
 </div>
 <div class="stats">
-<div><strong>4</strong><span>agentes</span></div>
+<div><strong>10</strong><span>agentes</span></div>
 <div><strong>3</strong><span>chaves revezando</span></div>
 <div><strong>24/7</strong><span>no ar</span></div>
 <div><strong>R$ 0</strong><span>custo (conta grátis)</span></div>
