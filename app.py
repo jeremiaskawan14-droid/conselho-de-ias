@@ -1,4 +1,5 @@
-import os, json, itertools, urllib.request, urllib.error
+import os, json, itertools, threading, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 # Chaves do Google AI Studio (Gemini) — NUNCA no código, só variável de ambiente.
@@ -6,6 +7,10 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 CHAVES = [c.strip() for c in os.environ.get("GEMINI_API_KEYS", "").split(",") if c.strip()]
 MODELO = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
 _revezamento = itertools.cycle(CHAVES) if CHAVES else None
+_trava = threading.Lock()
+def _proxima_chave():
+    with _trava:
+        return next(_revezamento)
 
 from agentes import AGENTES  # 10 pessoas, cada uma no seu arquivo em agentes/
 
@@ -16,7 +21,7 @@ def chamar_gemini(agente, prompt):
         return None, "sem_chave"
     ultimo_erro = None
     for _ in range(len(CHAVES)):
-        chave = next(_revezamento)
+        chave = _proxima_chave()
         url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
                f"{agente.get('modelo', MODELO)}:generateContent?key={chave}")
         corpo = json.dumps({
@@ -27,7 +32,7 @@ def chamar_gemini(agente, prompt):
         req = urllib.request.Request(url, data=corpo,
                                      headers={"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=35) as r:
                 dados = json.loads(r.read())
             texto = dados["candidates"][0]["content"]["parts"][0]["text"]
             return texto.strip(), None
@@ -44,12 +49,16 @@ def debater(tema, rodadas=2):
     historico = []
     transcricao = []
     for rodada in range(rodadas):
-        for agente in AGENTES[:-1]:  # Juiz só no final
-            contexto = "\n".join(f"{h['nome']}: {h['texto']}" for h in historico[-6:])
+        contexto = "\n".join(f"{h['nome']}: {h['texto']}" for h in historico[-9:])
+        def falar(agente):
             prompt = (f"Tema do debate: {tema}\n\n"
-                      + (f"O que já foi dito:\n{contexto}\n\n" if contexto else "")
-                      + "Dê sua posição e responda aos outros se discordar.")
-            texto, erro = chamar_gemini(agente, prompt)
+                      + (f"O que a equipe já disse:\n{contexto}\n\n" if contexto else "")
+                      + "Dê sua posição na sua especialidade e responda aos outros se discordar.")
+            return agente, chamar_gemini(agente, prompt)
+        # Os 9 especialistas falam em paralelo (cada um na sua chave/modelo)
+        with ThreadPoolExecutor(max_workers=9) as pool:
+            resultados = list(pool.map(falar, AGENTES[:-1]))
+        for agente, (texto, erro) in resultados:
             if texto is None:
                 return {"erro": erro, "transcricao": transcricao}
             item = {"nome": agente["nome"], "cor": agente["cor"],
