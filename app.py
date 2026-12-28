@@ -7,30 +7,10 @@ CHAVES = [c.strip() for c in os.environ.get("GEMINI_API_KEYS", "").split(",") if
 MODELO = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
 _revezamento = itertools.cycle(CHAVES) if CHAVES else None
 
-AGENTES = [
-    {"nome": "👑 Gerente", "cor": "#f59e0b",
-     "sistema": "Você é o Gerente da equipe de IAs: organiza o debate, distribui o foco de cada um e mantém todos no tema. Responda em português, máximo 90 palavras."},
-    {"nome": "🧠 Analista", "cor": "#38bdf8",
-     "sistema": "Você é o Analista: lógico, usa dados e estrutura. Responda em português, máximo 100 palavras."},
-    {"nome": "🎨 Criador", "cor": "#f472b6",
-     "sistema": "Você é o Criador: inventa soluções, ideias e protótipos. Responda em português, máximo 100 palavras."},
-    {"nome": "💻 Programador", "cor": "#22d3ee",
-     "sistema": "Você é o Programador: escreve e explica código quando o tema pede, foca em implementação. Responda em português, máximo 130 palavras."},
-    {"nome": "🔍 Revisor de Código", "cor": "#a78bfa",
-     "sistema": "Você é o Revisor de Código: encontra bugs, falhas de segurança e melhorias no que os outros propõem. Responda em português, máximo 100 palavras."},
-    {"nome": "🧪 Testador", "cor": "#4ade80",
-     "sistema": "Você é o Testador: pensa em casos extremos, testes e o que pode quebrar. Responda em português, máximo 100 palavras."},
-    {"nome": "🧐 Cético", "cor": "#fbbf24",
-     "sistema": "Você é o Cético: questiona premissas, aponta riscos e falhas dos outros. Responda em português, máximo 100 palavras."},
-    {"nome": "💰 Economista", "cor": "#34d399",
-     "sistema": "Você é o Economista: pensa em dinheiro, custo, retorno e mercado. Responda em português, máximo 100 palavras."},
-    {"nome": "🚀 Empreendedor", "cor": "#fb923c",
-     "sistema": "Você é o Empreendedor: oportunidade, execução rápida e crescimento. Responda em português, máximo 100 palavras."},
-    {"nome": "⚖️ Juiz", "cor": "#e5e7eb",
-     "sistema": "Você é o Juiz: resume o debate da equipe, decide o melhor caminho e justifica. Responda em português, máximo 150 palavras."},
-]
+from agentes import AGENTES  # 10 pessoas, cada uma no seu arquivo em agentes/
 
-def chamar_gemini(sistema, prompt):
+def chamar_gemini(agente, prompt):
+    sistema = agente["sistema"]
     """Chama o Gemini revezando as chaves; se uma falhar/limitar, tenta a próxima."""
     if not CHAVES:
         return None, "sem_chave"
@@ -38,11 +18,11 @@ def chamar_gemini(sistema, prompt):
     for _ in range(len(CHAVES)):
         chave = next(_revezamento)
         url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
-               f"{MODELO}:generateContent?key={chave}")
+               f"{agente.get('modelo', MODELO)}:generateContent?key={chave}")
         corpo = json.dumps({
             "system_instruction": {"parts": [{"text": sistema}]},
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.9, "maxOutputTokens": 400},
+            "generationConfig": {"temperature": agente.get("temperatura", 0.9), "maxOutputTokens": 400},
         }).encode()
         req = urllib.request.Request(url, data=corpo,
                                      headers={"Content-Type": "application/json"})
@@ -69,7 +49,7 @@ def debater(tema, rodadas=2):
             prompt = (f"Tema do debate: {tema}\n\n"
                       + (f"O que já foi dito:\n{contexto}\n\n" if contexto else "")
                       + "Dê sua posição e responda aos outros se discordar.")
-            texto, erro = chamar_gemini(agente["sistema"], prompt)
+            texto, erro = chamar_gemini(agente, prompt)
             if texto is None:
                 return {"erro": erro, "transcricao": transcricao}
             item = {"nome": agente["nome"], "cor": agente["cor"],
@@ -78,7 +58,7 @@ def debater(tema, rodadas=2):
             transcricao.append(item)
     contexto = "\n".join(f"{h['nome']}: {h['texto']}" for h in historico)
     texto, erro = chamar_gemini(
-        AGENTES[-1]["sistema"],
+        AGENTES[-1],
         f"Tema: {tema}\n\nDebate completo:\n{contexto}\n\nDê o veredito final.")
     if texto is None:
         return {"erro": erro, "transcricao": transcricao}
