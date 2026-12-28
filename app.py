@@ -1,10 +1,11 @@
-import os, json, itertools, threading, urllib.request, urllib.error
+import os, re, json, itertools, threading, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 # Chaves do Google AI Studio (Gemini) — NUNCA no código, só variável de ambiente.
 # No Render: Environment -> GEMINI_API_KEYS = chave1,chave2,chave3
-CHAVES = [c.strip() for c in os.environ.get("GEMINI_API_KEYS", "").split(",") if c.strip()]
+# Aceita vírgula, espaço ou aspas entre as chaves e limpa tudo
+CHAVES = re.findall(r"[A-Za-z0-9_\-\.]{20,}", os.environ.get("GEMINI_API_KEYS", ""))
 MODELO = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
 _revezamento = itertools.cycle(CHAVES) if CHAVES else None
 _trava = threading.Lock()
@@ -41,8 +42,8 @@ def chamar_gemini(agente, prompt):
             if e.code in (400, 403):  # chave inválida: tenta a próxima mesmo assim
                 continue
             continue  # 429 (limite) etc: revezar é justamente pra isso
-        except Exception as e:
-            ultimo_erro = str(e)
+        except Exception:
+            ultimo_erro = "falha de conexao com o Gemini"  # nunca expor a chave no erro
     return None, ultimo_erro
 
 def debater(tema, rodadas=2):
